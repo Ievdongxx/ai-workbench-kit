@@ -26,23 +26,35 @@ Orchestrator （调度员， a chat AI)
 Verified result back to your phone
 ```
 
-It rests on three rules. Every job starts as a written spec (file-by-file requirements, hard constraints, how the result will be checked), so the builder has almost no room to improvise. The builder never reviews its own work: a different model does, read-only, and the orchestrator checks the claims itself by re-running the tests and reading the diff before anything reaches you. And every stall or failure becomes a line in the playbook; two of those are already baked into the scripts below.
+Three rules make it work:
+
+1. **Every job starts as a written spec.** File-by-file requirements, hard constraints, and how the result will be checked — the builder has almost no room to improvise.
+2. **The builder never reviews its own work.** A different model does, read-only, and the orchestrator checks the claims itself — re-running the tests and reading the diff — before anything reaches you.
+3. **Every stall becomes a line in the playbook.** Failures get written down, not forgotten; two of those lessons are already baked into the scripts below.
+
+这套东西靠三条规矩运转：
+
+1. **每单活先写成任务书。** 逐文件的需求、硬约束、验收办法都写明 — 施工方几乎没有即兴发挥的空间。
+2. **施工方不给自己批卷。** 换一个模型只读终审，调度员还会亲自核对它的话 — 重跑测试、看 diff — 都对上了才交到你手里。
+3. **每次卡壳都记进手册。** 失败不翻篇，写成一条经验；其中两条已经固化进下面的脚本里了。
 
 ## What's inside / 仓库内容
 
 | Path | What it is |
 | --- | --- |
-| `playbook/` | The playbook, in Chinese: roles, dispatch flow, hard-won pitfalls |
-| `templates/` | Copy-paste templates: spec (任务书), review request, handoff note |
-| `scripts/dispatch.py` | Sends a spec file to Grok Build, headless, with the flags that actually work |
-| `scripts/review.py` | Sends a repo to Codex for a read-only review. stdin has to be closed or it hangs |
-| `scripts/dispatch-grok.sh` / `dispatch-codex.sh` / `dispatch-gemini.sh` | Thin bash wrappers for one-off dispatches to all three seats, with the same pitfall fixes baked in (`--always-approve`, `< /dev/null`, Gemini prompt-length guard) |
-| `templates/charter-template.md` | A fill-in charter: roles, seats, the five dispatch rules and the cost rule |
-| `examples/` | One complete real case, traced end to end. Not a demo |
+| `playbook/` | The playbook, in Chinese: roles, dispatch flow, hard-won pitfalls（中文手册：角色分工、派工流程、踩坑清单） |
+| `templates/` | Copy-paste templates: spec (任务书), review request, handoff note（可直接套用的模板：任务书、审查请求、交接说明） |
+| `scripts/dispatch.py` | Sends a spec file to Grok Build, headless, with the flags that actually work（把任务书无头派给 Grok Build，能跑通的参数都配好了） |
+| `scripts/review.py` | Sends a repo to Codex for a read-only review. stdin has to be closed or it hangs（把仓库交给 Codex 只读审查；stdin 必须关掉，不然会挂死） |
+| `scripts/dispatch-grok.sh` / `dispatch-codex.sh` / `dispatch-gemini.sh` | Thin bash wrappers for one-off dispatches to all three seats, with the same pitfall fixes baked in (`--always-approve`, `< /dev/null`, Gemini prompt-length guard)（三个席位的一次性派工脚本，同样的避坑处理都内置了） |
+| `templates/charter-template.md` | A fill-in charter: roles, seats, the five dispatch rules and the cost rule（填空式章程：角色、席位、五条派工规矩和成本规矩） |
+| `examples/` | One complete real case, traced end to end. Not a demo（一个完整的真实案例，全程留痕，不是演示） |
 
 ## Quick start / 快速开始
 
 You need Python 3.10+, the Grok Build CLI (`grok`, logged in) and the Codex CLI (`codex`, logged in). The `gemini-api` CLI, configured with its own key, is optional and only matters for the Gemini dispatch wrapper.
+
+需要 Python 3.10+、Grok Build CLI（`grok`，已登录）和 Codex CLI（`codex`，已登录）。`gemini-api` CLI 是可选项，配好它自己的 key，只有用 Gemini 派工脚本时才需要。
 
 ```
 # 1. Write a spec (start from templates/spec-template.md), then dispatch it:
@@ -59,13 +71,31 @@ python3 scripts/dispatch.py --spec task.md --cwd ./my-project --dry-run
 
 To be upfront: this is **not** the first tool of its kind, and it isn't the most powerful. If you run a dev team, look at the mature orchestrators: [awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator), topology-loop or mco. They're more general and more engineered than this kit.
 
-This kit is for a different seat: a solo creator, not a dev org. The "team" is you plus AI subscriptions, and it drives the CLIs of the ones you already pay for (Grok, Codex) instead of metered API calls, so there are no API fees. You direct everything from a chat app on your phone; the orchestrator pattern is built around that, not around an IDE.
+先说实话：这**不是**同类里的第一个，也不是最强的。带开发团队的请看成熟的编排器：[awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator)、topology-loop 或 mco。它们比这套更通用、更工程化。
 
-It isn't only for code. The same dispatch pattern runs X research, drafting, reviews and everyday life and business errands. The playbook, templates and pitfall list are written in Chinese, for Chinese-speaking solo builders. And `examples/` has an actual project (spec → build → tests → review) made with this exact workflow, timestamps and failures included.
+This kit is for a different seat: a solo creator, not a dev org. Its differences are the point:
+
+- **Built for a solo creator** — the "team" is you plus AI subscriptions, not a dev org.
+- **No API fees** — it drives the CLIs of the ones you already pay for (Grok, Codex) instead of metered API calls.
+- **Phone-first command** — you direct everything from a chat app on your phone; the orchestrator pattern is built around that, not around an IDE.
+- **More than code** — the same dispatch pattern runs X research, drafting, reviews and everyday life and business errands, not just software tasks.
+- **A Chinese playbook** — the playbook, templates and pitfall list are written in Chinese, for Chinese-speaking solo builders.
+- **A real case, fully traced** — `examples/` has an actual project (spec → build → tests → review) made with this exact workflow, timestamps and failures included.
+
+这套东西服务的是另一个位置：一个人创作的人，不是开发组织。它的差异点就是它的卖点：
+
+- **为单人创作者而做** — “团队”就是你加上一堆 AI 订阅，不是开发组织。
+- **零 API 费用** — 驱动的是你已经付费的订阅的 CLI（Grok、Codex），不是按量计费的 API 调用。
+- **手机优先指挥** — 一切都在手机聊天 App 里指挥；这套调度模式就是围着这个设计的，不是围着 IDE。
+- **不止写代码** — 同一套派工模式还跑 X 调研、起草、审查和日常的生活商务杂事，不只是软件任务。
+- **中文手册** — 手册、模板和踩坑清单都是中文写的，给说中文的单人开发者用。
+- **真实案例，全程留痕** — `examples/` 里是一个用这套流程做出来的真实项目（任务书 → 施工 → 测试 → 终审），时间戳和失败记录都在。
 
 ## The proof / 实跑案例
 
 [`examples/grok-x-digest-case.md`](https://github.com/Ievdongxx/ai-workbench-kit/blob/master/examples/grok-x-digest-case.md) follows a real open-source CLI, grok-x-digest (the sibling project), from a one-line idea to tested, working software, using nothing but this kit's workflow. A few numbers from that run: the first dispatch failed outright (headless approval stall, zero files written). The retry produced a working version in about a minute. The review loop then failed the code twice, and the test suite grew from 4 tests to 24 before it passed. The failures are left in the trace rather than edited out, and the stall's fix is baked into `scripts/dispatch.py`.
+
+[`examples/grok-x-digest-case.md`](https://github.com/Ievdongxx/ai-workbench-kit/blob/master/examples/grok-x-digest-case.md) 记录了一个真实的开源 CLI — grok-x-digest（姊妹项目）— 从一句话想法到测试通过的可用软件，全程只用这套工作流。那次的几个数字：第一次派工直接失败（无头模式卡在审批上，一个文件都没写出来）；重试后一分钟左右出了可用版本；之后终审把代码打回了两次，测试从 4 个涨到 24 个才通过。失败都留在记录里没删，卡壳的修法已经固化进 `scripts/dispatch.py`。
 
 ## License
 
