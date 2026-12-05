@@ -8,6 +8,12 @@ No API keys, no per-token bills for the Grok and Codex seats — they run on the
 
 不需要 API key、不按 token 付费 — 指的是 Grok 与 Codex 两个席位，它们都跑在你已经订好的订阅上。（可选的 Gemini 席位用它自己的 CLI 和鉴权；我们的用法是免费层 key。）
 
+## From the commander's seat / 指挥官视角
+
+I am not a professional developer. Most of this runs while I am on my phone — on the couch, in bed, wherever — typing things like "build me a tool that does X" into a chat app. The orchestrator turns that into a spec I never have to read in full, the builders build, the reviewer reviews, and what comes back to me is a result and, occasionally, a decision to make. My subscriptions work the night shift. I just steer.
+
+我不是职业开发者。这套东西大部分时间是我拿着手机指挥的 — 沙发上、床上，在聊天框里打一句"给我做个能干 X 的工具"，调度员把它变成我不需要细看的任务书，施工的施工、审查的审查，最后回到我手里的只有结果，和偶尔几个要我拍板的选择。订阅在替我上夜班，我只负责掌舵。
+
 ## How it works / 怎么运转
 
 ```
@@ -72,7 +78,7 @@ This kit exists for a different seat: **one person, not a team.** Its difference
 
 ## The proof / 实跑案例
 
-[`examples/grok-x-digest-case.md`](examples/grok-x-digest-case.md) traces a real open-source CLI — **grok-x-digest**, a sibling open-source project — from a one-line idea to tested, working software, using nothing but this kit's workflow. The first dispatch failed (headless approval stall); that failure is in the trace, and its fix is in `scripts/dispatch.py`.
+[`examples/grok-x-digest-case.md`](examples/grok-x-digest-case.md) traces a real open-source CLI — **grok-x-digest**, a sibling open-source project — from a one-line idea to tested, working software, using nothing but this kit's workflow. Some numbers from that run: the first dispatch failed outright (headless approval stall — zero files written), the retry produced a working version in about a minute, and the review loop then failed the code twice and grew its test suite from 4 to 24 tests before passing it. The failures are in the trace, not edited out, and the stall's fix is baked into `scripts/dispatch.py`.
 
 ## License
 
