@@ -16,7 +16,7 @@ I'm not a professional developer. Most of this happens on my phone (couch, bed, 
 You （指挥官， phone / 手机）
   │  plain-language requests, final decisions
   ▼
-Orchestrator （调度员， a chat AI)
+Orchestrator （调度员， a chat AI）
   │  writes a written spec （任务书） for every job
   ├──────────────► Grok Build (builder / 施工方）
   │                  headless: grok --always-approve -p "<spec>"
@@ -26,17 +26,9 @@ Orchestrator （调度员， a chat AI)
 Verified result back to your phone
 ```
 
-Three rules make it work:
+It rests on three rules. Every job starts as a written spec (file-by-file requirements, hard constraints, how the result will be checked), so the builder has almost no room to improvise. The builder never reviews its own work: a different model does, read-only, and the orchestrator checks the claims itself by re-running the tests and reading the diff before anything reaches you. And every stall or failure becomes a line in the playbook; two of those are already baked into the scripts below.
 
-1. **Every job starts as a written spec.** File-by-file requirements, hard constraints, and how the result will be checked — the builder has almost no room to improvise.
-2. **The builder never reviews its own work.** A different model does, read-only, and the orchestrator checks the claims itself — re-running the tests and reading the diff — before anything reaches you.
-3. **Every stall becomes a line in the playbook.** Failures get written down, not forgotten; two of those lessons are already baked into the scripts below.
-
-这套东西靠三条规矩运转：
-
-1. **每单活先写成任务书。** 逐文件的需求、硬约束、验收办法都写明 — 施工方几乎没有即兴发挥的空间。
-2. **施工方不给自己批卷。** 换一个模型只读终审，调度员还会亲自核对它的话 — 重跑测试、看 diff — 都对上了才交到你手里。
-3. **每次卡壳都记进手册。** 失败不翻篇，写成一条经验；其中两条已经固化进下面的脚本里了。
+这套东西靠三条规矩运转。每单活先写成任务书（逐文件的需求、硬约束、验收办法），施工方几乎没有即兴发挥的空间。施工方不给自己批卷：换一个模型只读终审，调度员再亲自核对它的话，重跑测试、看 diff，都对上了才交到你手里。每次卡壳都记进手册，失败不翻篇；其中两条经验已经固化进下面的脚本里了。
 
 ## What's inside / 仓库内容
 
@@ -73,23 +65,13 @@ To be upfront: this is **not** the first tool of its kind, and it isn't the most
 
 先说实话：这**不是**同类里的第一个，也不是最强的。带开发团队的请看成熟的编排器：[awslabs/cli-agent-orchestrator](https://github.com/awslabs/cli-agent-orchestrator)、topology-loop 或 mco。它们比这套更通用、更工程化。
 
-This kit is for a different seat: a solo creator, not a dev org. Its differences are the point:
+This kit is for a different seat: a solo creator, not a dev org. The "team" is you plus AI subscriptions, and it drives the CLIs of the ones you already pay for (Grok, Codex) instead of metered API calls, so there are no API fees. You direct everything from a chat app on your phone; the orchestrator pattern is built around that, not around an IDE.
 
-- **Built for a solo creator** — the "team" is you plus AI subscriptions, not a dev org.
-- **No API fees** — it drives the CLIs of the ones you already pay for (Grok, Codex) instead of metered API calls.
-- **Phone-first command** — you direct everything from a chat app on your phone; the orchestrator pattern is built around that, not around an IDE.
-- **More than code** — the same dispatch pattern runs X research, drafting, reviews and everyday life and business errands, not just software tasks.
-- **A Chinese playbook** — the playbook, templates and pitfall list are written in Chinese, for Chinese-speaking solo builders.
-- **A real case, fully traced** — `examples/` has an actual project (spec → build → tests → review) made with this exact workflow, timestamps and failures included.
+这套东西服务的是另一个位置：单人创作者，不是开发组织。所谓“团队”，就是你加上一堆 AI 订阅。它驱动的是你已经付费的订阅的 CLI（Grok、Codex），不是按量计费的 API 调用，所以没有 API 费用。一切都在手机聊天 App 里指挥；这套调度模式就是围着手机设计的，不是围着 IDE。
 
-这套东西服务的是另一个位置：一个人创作的人，不是开发组织。它的差异点就是它的卖点：
+It isn't only for code. The same dispatch pattern runs X research, drafting, reviews and everyday life and business errands. The playbook, templates and pitfall list are written in Chinese, for Chinese-speaking solo builders. And `examples/` has an actual project (spec → build → tests → review) made with this exact workflow, timestamps and failures included.
 
-- **为单人创作者而做** — “团队”就是你加上一堆 AI 订阅，不是开发组织。
-- **零 API 费用** — 驱动的是你已经付费的订阅的 CLI（Grok、Codex），不是按量计费的 API 调用。
-- **手机优先指挥** — 一切都在手机聊天 App 里指挥；这套调度模式就是围着这个设计的，不是围着 IDE。
-- **不止写代码** — 同一套派工模式还跑 X 调研、起草、审查和日常的生活商务杂事，不只是软件任务。
-- **中文手册** — 手册、模板和踩坑清单都是中文写的，给说中文的单人开发者用。
-- **真实案例，全程留痕** — `examples/` 里是一个用这套流程做出来的真实项目（任务书 → 施工 → 测试 → 终审），时间戳和失败记录都在。
+它也不止写代码。同一套派工模式还跑 X 调研、起草、审查和日常的生活商务杂事。手册、模板和踩坑清单都是中文写的，给说中文的单人开发者用。`examples/` 里是一个用这套流程做出来的真实项目（任务书 → 施工 → 测试 → 终审），时间戳和失败记录都在。
 
 ## The proof / 实跑案例
 
