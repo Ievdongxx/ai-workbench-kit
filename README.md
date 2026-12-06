@@ -10,6 +10,12 @@ I'm not a professional developer. Most of this happens on my phone (couch, bed, 
 
 我不是职业开发者。这套东西大部分时间是我拿着手机指挥的，在聊天框里打一句“给我做个能干 X 的工具”，后面的事交给调度员、施工方和终审。回到我手里的只有结果，偶尔再有几个要我拍板的选择。订阅在替我上夜班，我只管掌舵。
 
+![The workbench board: dispatch overview and seats](docs/workbench-board.jpg)
+
+![The workbench in 3D: an office where each desk is a seat](docs/workbench-3d-office.jpg)
+
+*The board this kit runs on, from the commander's phone: the dispatch overview (4 seats on roster, 7 tasks delivered) and its 3D office, where each desk lamp shows a seat's live status. / 这套 kit 实际跑在上面的看板，指挥官手机截图：调度总览（在列席位 4、已交付任务 7）和 3D 办公室 — 每个工位的灯就是那个席位的实时状态。*
+
 ## How it works / 怎么运转
 
 ```
